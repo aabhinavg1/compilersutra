@@ -1,0 +1,75 @@
+---
+id: tools
+title: Tools
+description: Explore CompilerSutra tools for IR inspection, optimization diffs, graphs, and benchmark analysis.
+keywords:
+  - LLVM tools
+  - IR visualizer
+  - optimization diff
+  - SSA graph
+---
+
+import Link from '@docusaurus/Link';
+import AdBanner from '@site/src/components/AdBanner';
+
+# Tools
+
+The tools layer turns reading into inspection. Use these after a core article, not before.
+
+## Available now
+
+<div style={{display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginBottom: '1.5rem'}}>
+  <div style={{padding: '1.1rem', borderRadius: '14px', border: '1px solid var(--ifm-color-emphasis-200)'}}>
+    <h3 style={{marginTop: 0}}>Clang Flags Explorer</h3>
+    <p>Browse and understand Clang/LLVM flag behavior.</p>
+    <Link to="/tools/clang-flags/">Open explorer</Link>
+  </div>
+  <div style={{padding: '1.1rem', borderRadius: '14px', border: '1px solid var(--ifm-color-emphasis-200)'}}>
+    <h3 style={{marginTop: 0}}>ABI Explorer</h3>
+    <p>Inspect ABI layout and calling-convention details.</p>
+    <Link to="/abi/">Open explorer</Link>
+  </div>
+  <div style={{padding: '1.1rem', borderRadius: '14px', border: '1px solid var(--ifm-color-emphasis-200)'}}>
+    <h3 style={{marginTop: 0}}>LLVM Pass Tracker</h3>
+    <p>Follow pass behavior and transformation notes.</p>
+    <Link to="/docs/llvm/llvm_pass_tracker/llvm_pass">Open tracker</Link>
+  </div>
+</div>
+
+## Planned tools
+
+### LLVM IR Visualizer
+
+Inspect generated IR, follow control flow, and connect instructions to source-level intuition.
+
+### Optimization Diff Viewer
+
+Compare outputs across optimization levels, pass pipelines, or GCC versus Clang.
+
+### CFG and SSA Graph Generator
+
+Visualize control-flow graphs, dominance, and SSA relationships.
+
+### Pass Pipeline Explorer
+
+Track how a sequence of passes changes IR over time.
+
+### Benchmark Artifact Explorer
+
+Browse benchmark JSON, CSV, and comparison outputs with enough structure to spot real differences.
+
+<AdBanner />
+
+## How to use this section
+
+1. Learn the concept
+2. Inspect a concrete example
+3. Compare before and after
+4. Write down what actually changed
+
+## Related paths
+
+- [Start Here](/docs/start-here)
+- [LLVM and IR Track](/docs/tracks/llvm-and-ir)
+- [Labs](/docs/labs)
+- [Articles](/docs/articles)

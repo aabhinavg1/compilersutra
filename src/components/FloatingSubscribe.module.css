@@ -1,0 +1,134 @@
+.container {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: 20px;
+  background: rgba(15, 23, 42, 0.96);
+  color: #fff;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+  z-index: 9999;
+  width: 260px;
+  max-width: calc(100vw - 24px);
+  animation: slideUp 0.4s ease;
+}
+
+.placeholder {
+  position: fixed;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ef4444, #dc2626);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 14px 28px rgba(220, 38, 38, 0.22);
+  z-index: 9999;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.placeholder:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px rgba(220, 38, 38, 0.34);
+  filter: saturate(1.05);
+}
+
+.placeholderIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+}
+
+.desc {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.button {
+  display: inline-block;
+  text-align: center;
+  background: linear-gradient(180deg, #ef4444, #dc2626);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.2s ease;
+}
+
+.button:hover {
+  background: #dc2626;
+}
+
+.close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.close:hover {
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .container {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    padding: 10px 12px;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+  }
+
+  .placeholder {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+  }
+
+  .title {
+    font-size: 12px;
+  }
+
+  .desc {
+    font-size: 11px;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

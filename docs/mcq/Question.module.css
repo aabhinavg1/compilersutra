@@ -1,0 +1,204 @@
+.mcq-panel {
+  --border-color: #333;
+  --panel-bg: #f5f7fa;
+  --paper-color: #ffffff;
+  --option-bg: #e3f2fd;
+  --option-hover: #bbdefb;
+  --correct-bg: #c8e6c9;
+  --wrong-bg: #ffcdd2;
+  --note-bg: #e8f5e9;
+  --pen-color: #37474f;
+
+  border: 3px solid var(--border-color);
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 2rem auto;
+  background-color: var(--panel-bg);
+  font-family: var(--font-family-sans, 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif);
+  font-style: normal;
+  box-shadow: 8px 8px 0 var(--border-color);
+  position: relative;
+  transition: transform 0.2s ease;
+  max-width: 800px;
+  width: 90%;
+}
+
+.mcq-panel:hover {
+  transform: scale(1.01);
+}
+
+.mcq-panel .mcq-bubble {
+  border: 2px solid var(--border-color);
+  padding: 1.5rem;
+  border-radius: 20px;
+  background-color: var(--paper-color);
+  position: relative;
+  margin-bottom: 1.5rem;
+  box-shadow: 5px 5px 0 var(--border-color);
+  line-height: 1.6;
+  font-size: 1rem;
+}
+
+.mcq-panel .mcq-question-bubble {
+  font-size: 1.3rem;
+  font-weight: bold;
+  font-style: normal;
+}
+
+.mcq-panel .mcq-answer-bubble {
+  font-size: 1rem;
+  background-color: var(--paper-color);
+  font-family: var(--font-family-sans, 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif);
+  font-style: normal;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.4s ease-in-out;
+}
+
+.mcq-panel .mcq-answer-bubble.show {
+  opacity: 1;
+  max-height: 1000px;
+  margin-top: 1rem;
+  padding: 1.5rem;
+  box-shadow: 5px 5px 0 var(--border-color);
+}
+
+.mcq-panel .mcq-options {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.mcq-panel .mcq-option {
+  padding: 1rem;
+  background-color: var(--option-bg);
+  border: 2px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 3px 3px 0 var(--border-color);
+  text-align: left;
+  font-family: var(--font-family-sans, 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif);
+  font-style: normal;
+}
+
+.mcq-panel .mcq-option:hover {
+  background-color: var(--option-hover);
+  transform: translateY(-2px);
+  box-shadow: 4px 4px 0 var(--border-color);
+}
+
+.mcq-panel .mcq-option.selected {
+  background-color: var(--correct-bg);
+  border-color: var(--border-color);
+  transform: scale(1.03);
+}
+
+.mcq-panel .mcq-option.correct {
+  background-color: var(--correct-bg);
+  color: black;
+}
+
+.mcq-panel .mcq-option.incorrect {
+  background-color: var(--wrong-bg);
+  color: black;
+}
+
+.mcq-panel .correct-answer {
+  color: #2e7d32;
+  font-style: normal;
+}
+
+.mcq-panel .incorrect-answer {
+  color: #c62828;
+  font-style: normal;
+}
+
+.mcq-panel .mcq-speaker-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-style: normal;
+}
+
+.mcq-panel h3,
+.mcq-panel h4,
+.mcq-panel p,
+.mcq-panel strong {
+  font-family: var(--font-family-sans, 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif);
+  font-style: normal;
+}
+
+.mcq-panel .mcq-avatar {
+  width: 40px;
+  height: 40px;
+  background-color: var(--pen-color);
+  border-radius: 6px;
+  border: 2px solid var(--border-color);
+  box-shadow: inset -2px -2px 0 #fff;
+}
+
+.mcq-panel .mcq-code-block {
+  background-color: #000;
+  color: #f8f8f2;
+  padding: 15px;
+  border-radius: 6px;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 15px;
+  overflow-x: auto;
+  margin-top: 20px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.mcq-panel .mcq-divider {
+  height: 2px;
+  background-color: var(--border-color);
+  margin-top: 2rem;
+}
+
+/* 📱 Scoped Mobile-Friendly Styles */
+@media (max-width: 600px) {
+  .mcq-panel {
+    padding: 1rem;
+    margin: 1rem auto;
+    width: 95%;
+  }
+
+  .mcq-panel .mcq-bubble {
+    padding: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .mcq-panel .mcq-question-bubble {
+    font-size: 1.1rem;
+  }
+
+  .mcq-panel .mcq-answer-bubble.show {
+    padding: 1rem;
+  }
+
+  .mcq-panel .mcq-option {
+    padding: 0.8rem;
+    font-size: 0.95rem;
+  }
+
+  .mcq-panel .mcq-code-block {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .mcq-panel .mcq-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mcq-panel .mcq-divider {
+    margin-top: 1.5rem;
+  }
+}

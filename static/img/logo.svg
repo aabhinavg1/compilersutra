@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" role="img" aria-labelledby="title desc">
+  <title id="title">CompilerSutra Logo</title>
+  <desc id="desc">CompilerSutra horizontal logo with monkey icon and wordmark.</desc>
+
+  <image href="/img/icon-512x512.png" x="0" y="4" width="88" height="88" preserveAspectRatio="xMidYMid meet" />
+
+  <text
+    x="108"
+    y="59"
+    font-family="Inter, Segoe UI, Arial, sans-serif"
+    font-size="34"
+    font-weight="800"
+    letter-spacing="-0.8"
+    fill="#111827"
+  >
+    Compiler
+  </text>
+
+  <text
+    x="265"
+    y="59"
+    font-family="Inter, Segoe UI, Arial, sans-serif"
+    font-size="34"
+    font-weight="800"
+    letter-spacing="-0.8"
+    fill="#ff4d4d"
+  >
+    Sutra
+  </text>
+</svg>

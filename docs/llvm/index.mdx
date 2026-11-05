@@ -1,0 +1,85 @@
+---
+title: LLVM
+description: Explore LLVM fundamentals, architecture, IR, tooling, passes, and the full CompilerSutra LLVM learning path.
+slug: /llvm/
+---
+
+import Link from '@docusaurus/Link';
+import AdBanner from '@site/src/components/AdBanner';
+import LlvmSeoBooster from '@site/src/components/llvm/LlvmSeoBooster';
+
+# LLVM
+
+
+
+📩 Interested in deep dives like pipelines, cache, and compiler optimizations?
+
+<div
+  style={{
+    width: '100%',
+    maxWidth: '900px',
+    margin: '1rem auto',
+  }}
+>
+  <iframe
+    src="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform?embedded=true"
+    style={{
+      width: '100%',
+      minHeight: '620px',
+      border: '0',
+      borderRadius: '12px',
+      background: '#fff',
+    }}
+    loading="lazy"
+  >
+    Loading…
+  </iframe>
+</div>
+
+LLVM is the deepest part of the site today. This section is the entry point into LLVM architecture, LLVM IR, SSA, dominance, and pass-oriented reasoning.
+
+<div style={{display: 'grid', gap: '1rem', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginBottom: '1.5rem'}}>
+  <div style={{padding: '1rem', borderRadius: '18px', border: '1px solid var(--ifm-color-emphasis-200)', background: 'var(--ifm-background-surface-color)'}}>
+    <h3 style={{marginTop: 0}}>LLVM Track</h3>
+    <p>Use the structured LLVM and IR track instead of browsing randomly.</p>
+    <Link to="/docs/tracks/llvm-and-ir">Open track</Link>
+  </div>
+  <div style={{padding: '1rem', borderRadius: '18px', border: '1px solid var(--ifm-color-emphasis-200)', background: 'var(--ifm-background-surface-color)'}}>
+    <h3 style={{marginTop: 0}}>LLVM Roadmap</h3>
+    <p>Start with the main LLVM landing page and curriculum links.</p>
+    <Link to="/docs/llvm/intro-to-llvm">Open roadmap</Link>
+  </div>
+  <div style={{padding: '1rem', borderRadius: '18px', border: '1px solid var(--ifm-color-emphasis-200)', background: 'var(--ifm-background-surface-color)'}}>
+    <h3 style={{marginTop: 0}}>LLVM IR</h3>
+    <p>Go straight to the representation modern optimizers reason about.</p>
+    <Link to="/docs/llvm/llvm_ir/intro_to_llvm_ir">Open IR intro</Link>
+  </div>
+</div>
+
+<AdBanner />
+
+## Core Articles
+
+- [LLVM Roadmap](/docs/llvm/intro-to-llvm)
+- [What Is LLVM?](/docs/llvm/llvm_basic/What_is_LLVM)
+- [LLVM Architecture](/docs/llvm/llvm_basic/LLVM_Architecture)
+- [LLVM IR Introduction](/docs/llvm/llvm_ir/intro_to_llvm_ir)
+- [How Clang Converts C/C++ Source Into LLVM IR](/docs/llvm/llvm_ir/clang-to-llvm-ir)
+- [Hierarchy of LLVM IR](/docs/llvm/llvm_ir/hierarchy_of_llvm_ir)
+- [LLVM Pass Tracker](/docs/llvm/llvm_pass_tracker/llvm_pass)
+
+## LLVM FAQ
+
+### What is LLVM full form?
+
+LLVM originally stood for **Low-Level Virtual Machine**. Today, LLVM usually refers to the compiler infrastructure and ecosystem built around that name.
+
+### What does LLVM mean?
+
+LLVM means **Low-Level Virtual Machine** historically. In modern usage, it refers to the LLVM compiler platform used for IR, optimization, and code generation.
+
+### What is LLVM?
+
+LLVM is a modular compiler infrastructure used by Clang and many other toolchains for intermediate representation, optimization, analysis, and backend code generation.
+
+<LlvmSeoBooster topic="llvm-home" />

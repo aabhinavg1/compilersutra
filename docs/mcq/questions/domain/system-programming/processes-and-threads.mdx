@@ -1,0 +1,51 @@
+---
+id: system-programming-processes-threads
+title: "Processes and Threads MCQs"
+slug: /mcq/questions/domain/system-programming/processes-and-threads
+description: "System programming MCQs on process creation, thread behavior, wait, and descriptor duplication."
+displayed_sidebar: systemProgrammingMcqSidebar
+---
+
+import AdBanner from '@site/src/components/AdBanner';
+import { Question } from '../../../Question';
+
+# Processes and Threads MCQs
+
+
+
+📩 Interested in deep dives like pipelines, cache, and compiler optimizations?
+
+<div
+  style={{
+    width: '100%',
+    maxWidth: '900px',
+    margin: '1rem auto',
+  }}
+>
+  <iframe
+    src="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform?embedded=true"
+    style={{
+      width: '100%',
+      minHeight: '620px',
+      border: '0',
+      borderRadius: '12px',
+      background: '#fff',
+    }}
+    loading="lazy"
+  >
+    Loading…
+  </iframe>
+</div>
+
+<Question question="1). In Unix, which system call is used to create a new process?" options={['fork()', 'exec()', 'clone()', 'wait()']} answer="fork()" />
+<Question question="2). What does the exec() system call do in Unix?" options={['Creates a new process', 'Replaces the current process image', 'Terminates the process', 'Suspends the process']} answer="Replaces the current process image" />
+<Question question="3). Which of the following is NOT a characteristic of a thread?" options={['Shares memory with parent process', 'Has independent stack', 'Runs in same address space as parent', 'Has separate code section']} answer="Has separate code section" />
+<Question question="4). What will be the output of the following C code?" code={`#include <stdio.h>\n#include <unistd.h>\n\nint main() {\n    fork();\n    fork();\n    printf("Hello\\n");\n    return 0;\n}`} options={['1', '2', '3', '4']} answer="4" />
+<Question question="5). Which of the following best describes a zombie process?" options={['A process that is still executing', 'A terminated process that still has an entry in the process table', 'A process waiting for I/O', 'A parentless process taken over by init']} answer="A terminated process that still has an entry in the process table" />
+<Question question="6). Which system call is used to wait for child process termination?" options={['exit()', 'wait()', 'kill()', 'signal()']} answer="wait()" />
+<Question question="7). What will be the output of the following C code?" code={`#include <stdio.h>\n#include <unistd.h>\n\nint main() {\n    if (fork() == 0) {\n        printf("Child\\n");\n    } else {\n        printf("Parent\\n");\n    }\n    return 0;\n}`} options={['Child Parent', 'Parent Child', 'Only Child', 'Only Parent']} answer="Child Parent" />
+<Question question="8). In Unix, which system call duplicates a file descriptor?" options={['dup()', 'open()', 'link()', 'copy()']} answer="dup()" />
+
+<div>
+    <AdBanner />
+</div>

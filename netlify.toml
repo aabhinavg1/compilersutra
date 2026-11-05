@@ -1,0 +1,38 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = """
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://resources.infolinks.com;
+      connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://region1.google-analytics.com https://region2.google-analytics.com https://region3.google-analytics.com https://region4.google-analytics.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net;
+      img-src 'self' data: https:;
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src 'self' data: https:;
+      frame-src 'self' https://docs.google.com https://docs.googleusercontent.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com;
+      object-src 'none';
+      base-uri 'self';
+      frame-ancestors 'self';
+      upgrade-insecure-requests;
+    """
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+
+# FIX: redirect BOTH http + https non-www → www (single step)
+
+[[redirects]]
+  from = "http://compilersutra.com/*"
+  to = "https://www.compilersutra.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://compilersutra.com/*"
+  to = "https://www.compilersutra.com/:splat"
+  status = 301
+  force = true

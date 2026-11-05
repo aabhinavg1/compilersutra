@@ -1,0 +1,40 @@
+---
+title: "-fdiagnostics-print-source-range-info"
+slug: "/tools/clang-flags/-fdiagnostics-print-source-range-info/"
+description: "Print source range spans in numeric form"
+---
+
+import FlagArticleShell from '@site/src/components/clang-flags/FlagArticleShell';
+
+{/* GENERATED_BY clang-flags */}
+<FlagArticleShell flagPath="-fdiagnostics-print-source-range-info">
+
+## What this flag actually does
+
+Print source range spans in numeric form
+
+## When to use it
+
+- Code generation tuning
+- Frontend lowering experiments
+- Target-independent compilation control
+
+## When not to use it
+
+- When you are only editing diagnostics or preprocessing
+- When the option does not affect your current build phase
+
+## Usage example
+
+```bash
+clang++ -fdiagnostics-print-source-range-info -c main.cpp
+```
+
+## Key facts
+
+- **Argument form**: Flag (no argument)
+- **Accepted by**: ClangOption, CC1Option
+- **Stage**: cc1 (frontend), category `Code Generation`
+- **Defined in**: `clang/include/clang/Driver/Options.td`
+
+</FlagArticleShell>
