@@ -59,6 +59,7 @@ const parallel = {
             'parallel-computing/opencl-next-to-cuda',
             'parallel-computing/vulkan-compute',
             'parallel-computing/sycl-for-accelerators',
+            'parallel-computing/openmp-target-offload',
           ],
         },
         {
