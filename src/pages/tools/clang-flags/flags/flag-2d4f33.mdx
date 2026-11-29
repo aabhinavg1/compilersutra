@@ -16,18 +16,20 @@ import KeyFacts from '@site/src/components/clang-flags/KeyFacts';
 
 <FlagArticleShell flagPath="-O3" summary="Request optimization level 3, enabling aggressive LLVM IR transformations, elevated inlining thresholds, and backend codegen heuristics tuned for maximum execution throughput.">
 <Head>
-  <script type="application/ld+json">
-    {dangerouslySetInnerHTML: { __html: JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": "Clang Flag -O3 Technical Reference",
-      "description": "Technical analysis of Clang option -O3, covering driver translation, LLVM pass pipeline construction, and backend codegen behavior.",
-      "author": {
-        "@type": "Organization",
-        "name": "CompilerSutra"
-      }
-    })}}
-  </script>
+  <title>-O3 — Clang Flag Explorer | CompilerSutra</title>
+  <script
+    type="application/ld+json"
+    dangerouslySetInnerHTML={{
+      __html: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        headline: 'Clang Flag -O3 Technical Reference',
+        description:
+          'Technical analysis of Clang option -O3, covering driver translation, LLVM pass pipeline construction, and backend codegen behavior.',
+        author: { '@type': 'Organization', name: 'CompilerSutra' },
+      }),
+    }}
+  />
 </Head>
 
 ## At a glance
