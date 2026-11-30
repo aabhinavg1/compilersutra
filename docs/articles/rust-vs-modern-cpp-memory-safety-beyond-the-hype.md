@@ -2,6 +2,7 @@
 title: "Rust vs Modern C++: Memory Safety Beyond the Hype"
 description: "A practical comparison of Rust and modern C++ memory safety using one running cache example, sanitizer-based debugging, and compile-time enforcement."
 keywords:
+  - modern c++ vs rust
   - rust vs modern c++ memory safety
   - modern c++ memory safety
   - rust borrow checker

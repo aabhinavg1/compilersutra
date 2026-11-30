@@ -416,6 +416,7 @@ const site = {
           label: 'Compiler Comparisons',
           collapsed: false,
           items: [
+            'articles/modern-cpp-vs-rust',
             'articles/rust-vs-modern-cpp-memory-safety-beyond-the-hype',
             'articles/rust-claims-a-reality-check',
             'articles/rustc-pipeline-vs-cpp-compilation-pipeline',
