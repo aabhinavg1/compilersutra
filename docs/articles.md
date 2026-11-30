@@ -169,6 +169,15 @@ No article has been published from the Jenkins queue yet.
 </tr>
 
 <tr>
+<td>Modern C++ vs Rust</td>
+<td>How to Choose for Systems Work</td>
+<td><a href="./modern-cpp-vs-rust">Article</a></td>
+<td>Coming Soon</td>
+<td>Coming Soon</td>
+<td>Coming Soon</td>
+</tr>
+
+<tr>
 <td>Rust vs Modern C++</td>
 <td>Memory Safety Beyond the Hype</td>
 <td><a href="./rust-vs-modern-cpp-memory-safety-beyond-the-hype">link</a></td>

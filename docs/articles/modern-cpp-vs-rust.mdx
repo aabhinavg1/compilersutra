@@ -1,0 +1,224 @@
+---
+title: "Modern C++ vs Rust: How to Choose for Systems Work"
+description: "A practical Modern C++ vs Rust decision guide — memory safety model, tooling, performance mindset, ecosystem, and when each language is the better default."
+keywords:
+  - modern c++ vs rust
+  - modern cpp vs rust
+  - c++ vs rust
+  - rust vs modern c++
+  - modern c++ or rust
+  - systems programming language choice
+  - rust borrow checker vs c++ sanitizers
+  - when to use rust vs c++
+  - c++20 vs rust
+  - memory safe systems languages
+sidebar_label: Modern C++ vs Rust
+---
+
+import Head from '@docusaurus/Head';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+<Head>
+  <meta name="description" content="A practical Modern C++ vs Rust decision guide — memory safety model, tooling, performance mindset, ecosystem, and when each language is the better default." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# Modern C++ vs Rust: How to Choose for Systems Work
+
+:::tip In short
+**Modern C++** is usually the right default when you already ship a large C++ codebase, need mature ABI/library access, or can enforce safety with process + sanitizers. **Rust** is usually the better default for *new* native components where memory-safety bugs are expensive and the team can absorb borrow-checker learning cost. Neither language “wins” universally.
+:::
+
+:::note Related deep dives
+- [Rust vs Modern C++: Memory Safety Beyond the Hype](/docs/articles/rust-vs-modern-cpp-memory-safety-beyond-the-hype/) — bug-by-bug cache example
+- [Rust Claims, a Reality Check](/docs/articles/rust-claims-a-reality-check/) — what safe Rust actually proves
+- [How rustc Compiles vs C++](/docs/articles/rustc-pipeline-vs-cpp-compilation-pipeline/) — compiler pipeline comparison
+:::
+
+## Why this page exists
+
+Searchers typing **modern c++ vs rust** usually want a decision, not a religion. This article answers:
+
+1. What each language actually optimizes for
+2. Where safety enforcement lives (compiler vs tooling vs process)
+3. How to choose for a *new* component vs an *existing* C++ tree
+4. Which CompilerSutra article to read next for each axis
+
+It does **not** invent benchmark winners. When numbers matter, measure your workload.
+
+## Quick answer
+
+| Situation | Prefer | Why |
+| :--- | :--- | :--- |
+| Large existing C++ product, experienced C++ team | Modern C++ + hardening | Migration cost dominates; ASan/TSan/UBSan + clang-tidy + ownership APIs catch many classes of bug |
+| New sealed native component with security/reliability pressure | Rust | Safe Rust rejects many memory bugs at compile time |
+| Heavy FFI into C/C++ libraries you must keep | Often C++ (or Rust with careful `unsafe` FFI) | Boundary bugs still exist either way; C++ keeps one ABI story |
+| Learning systems programming from scratch | Either, with different pain | C++ teaches UB and tooling early; Rust teaches ownership early |
+| Need maximum ecosystem maturity in desktop/game/HPC C++ stacks | Modern C++ | Decades of libraries, tooling, and hiring density |
+
+## What “modern C++” means here
+
+In this article, **modern C++** means roughly C++17/C++20/C++23 practice:
+
+- Ownership types: `unique_ptr`, `shared_ptr`, `optional`, `span`, `string_view`
+- Explicit concurrency: `mutex`, `atomic`, `jthread` (where available)
+- Tooling: sanitizers, clang-tidy, static analysis, fuzzing
+- Guidelines discipline (for example Core Guidelines-style ownership rules)
+
+It does **not** mean “C++ with no bugs.” Modern APIs make safe paths easier; they do not make unsafe paths illegal.
+
+## What Rust optimizes for
+
+Rust’s default model puts more checks in the **type system and compiler**:
+
+- Ownership and borrowing
+- Lifetime tracking in safe code
+- `Send` / `Sync` constraints for sharing across threads
+- Bounds-checked indexing by default in safe code
+
+Those guarantees stop at `unsafe`, FFI, OS APIs, and logic bugs. For that boundary, read [Rust Claims, a Reality Check](/docs/articles/rust-claims-a-reality-check/).
+
+## Axis 1 — Memory safety model
+
+This is usually the deciding axis for security-sensitive native code.
+
+| Axis | Modern C++ | Rust (safe) |
+| :--- | :--- | :--- |
+| Use-after-free | Possible; smart pointers reduce risk | Rejected in safe code when ownership rules apply |
+| Out-of-bounds | Unchecked `[]` is common; `.at()` / wrappers are opt-in | Checked by default; miss → panic (unless proven elided) |
+| Data races | Possible; TSan / locks are opt-in discipline | Constrained by `Send`/`Sync` in safe code |
+| Enforcement time | Mostly runtime tooling + review | Mostly compile time |
+
+For concrete bugs with ASan/TSan and matching Rust shapes, use the deep dive: [Memory Safety Beyond the Hype](/docs/articles/rust-vs-modern-cpp-memory-safety-beyond-the-hype/).
+
+## Axis 2 — Performance mindset
+
+Both can be fast. The important difference is **where you pay**:
+
+- **C++** often lets you write unchecked paths by default and add checks later.
+- **Rust** often makes the checked path the default and requires `unsafe` for unchecked operations.
+
+That changes debugging cost more than peak FLOPS on many workloads. Do not treat “Rust is slower” or “C++ is always faster” as a universal claim. Measure:
+
+```bash
+# Sketch only — replace with your real harness
+# C++
+clang++ -O2 -std=c++20 bench.cpp -o bench_cpp && ./bench_cpp
+
+# Rust
+cargo build --release && ./target/release/bench_rust
+```
+
+If you need compiler-pipeline context (frontend → IR → backend), see [rustc vs C++ compilation pipeline](/docs/articles/rustc-pipeline-vs-cpp-compilation-pipeline/).
+
+## Axis 3 — Tooling and failure discovery
+
+<Tabs>
+  <TabItem value="cpp" label="Modern C++ tooling">
+
+Typical hardening stack:
+
+```bash
+clang++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer app.cpp -o app
+clang++ -O1 -g -fsanitize=thread app.cpp -o app_tsan
+```
+
+Strength: catches many memory and race bugs **when enabled**.  
+Weakness: production builds often ship without sanitizers; bugs can stay silent until a CVE.
+
+  </TabItem>
+  <TabItem value="rust" label="Rust tooling">
+
+Typical stack:
+
+```bash
+cargo check
+cargo clippy
+cargo test
+# for unsafe / interpreter checking when relevant:
+# cargo +nightly miri test
+```
+
+Strength: many classes of bug never compile in safe code.  
+Weakness: `unsafe`, FFI, and logic errors still need review, tests, and sometimes sanitizers/Miri.
+
+  </TabItem>
+</Tabs>
+
+## Axis 4 — Ecosystem and team reality
+
+Ask these questions before rewriting anything:
+
+1. **How big is the existing C++ surface area?** Rewrites are usually worse than hardening.
+2. **Where is the trust boundary?** New parsers, network-facing native code, and privilege boundaries benefit most from Rust’s defaults.
+3. **Can the team ship with Rust’s learning curve?** Borrow-checker time is real; so is ASan-only process debt.
+4. **Do you need C ABI / vendor SDKs today?** Rust can wrap them, but FFI is still a hazard zone.
+
+## Decision matrix
+
+| Goal | Better default | Still do this |
+| :--- | :--- | :--- |
+| Stop memory CVEs in a greenfield service | Rust | Keep `unsafe` and FFI audited |
+| Harden a 2M-LOC C++ product | Modern C++ | Sanitizers in CI, fuzzing, ownership APIs, gradual Rust only at edges |
+| Teach UB and compiler reality | Modern C++ labs | Pair with sanitizer labs |
+| Teach ownership as the primary mental model | Rust labs | Show where `unsafe` begins |
+| Compare compilers, not languages | Read pipeline article | Avoid language-war benchmarks |
+
+## Minimal side-by-side shape
+
+Same intent, different enforcement:
+
+```cpp
+// modern C++: checked access is opt-in
+#include <vector>
+#include <stdexcept>
+
+int at_or_throw(const std::vector<int>& v, std::size_t i) {
+  return v.at(i); // throws std::out_of_range
+}
+```
+
+```rust
+// Rust: indexing is checked in safe code
+fn at_or_panic(v: &[i32], i: usize) -> i32 {
+    v[i] // panics on miss
+}
+```
+
+The point is not “panic good, exception bad.” The point is **default behavior**: Rust makes the miss loud unless you opted into `get_unchecked`; C++ makes the miss undefined unless you opted into `.at()` / wrappers.
+
+## Recommended reading path
+
+1. This page — choose a default
+2. [Memory Safety Beyond the Hype](/docs/articles/rust-vs-modern-cpp-memory-safety-beyond-the-hype/) — see failures concretely
+3. [Rust Claims, a Reality Check](/docs/articles/rust-claims-a-reality-check/) — know the proof boundary
+4. [rustc pipeline vs C++](/docs/articles/rustc-pipeline-vs-cpp-compilation-pipeline/) — understand the compilers
+
+## FAQ
+
+### Is modern C++ “as safe as Rust”?
+
+Not by default. Modern C++ can be *made much safer* with APIs + sanitizers + process. Safe Rust *rejects* many bug classes before you run the program. Those are different enforcement models.
+
+### Should I rewrite my C++ codebase in Rust?
+
+Usually no. Harden what exists; use Rust for new sealed components where the boundary is clear.
+
+### Does Rust eliminate all bugs?
+
+No. Logic bugs, `unsafe`, FFI mistakes, and OS/API misuse remain. See the reality-check article.
+
+### Which should I learn first?
+
+If your job is C++ today: modern C++ + sanitizers first, then Rust.  
+If you are choosing a greenfield systems language and can afford the ramp: Rust is a strong default for memory-safety-sensitive code.
+
+## Bottom line
+
+**Modern C++ vs Rust** is not a scoreboard. It is a placement decision:
+
+- Prefer **modern C++** when continuity, ABI, and existing expertise dominate.
+- Prefer **Rust** when compile-time memory-safety defaults dominate for new native work.
+- Prefer **measurement + deep dives** over slogans when performance or migration cost is the real question.
