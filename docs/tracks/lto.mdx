@@ -1,0 +1,173 @@
+---
+title: Link-Time Optimization (LTO) Track
+description: Deep LTO learning path — Full LTO vs ThinLTO, bitcode objects, LLVM pipeline internals, link cost, and CI — a less-explored optimization track with verified labs.
+keywords:
+  - LTO track
+  - Link-Time Optimization tutorial
+  - ThinLTO
+  - LLVM LTO
+  - -flto
+hide_title: true
+---
+
+import Link from '@docusaurus/Link';
+import styles from './track.module.css';
+
+<div className={styles.page}>
+  <header className={styles.hero}>
+    <p className={styles.eyebrow}>Learning track · Deep dive</p>
+    <h1 className={styles.title}>Link-Time Optimization</h1>
+    <p className={styles.subtitle}>
+      Cross-TU optimization that most tutorials skip: what LTO actually changes at
+      compile and link, Full vs Thin, bitcode objects, and how to keep CI sane.
+    </p>
+
+    <div className={styles.heroMeta}>
+      <span>Free</span>
+      <span>6 core lessons</span>
+      <span>After: LLVM basics</span>
+    </div>
+
+    <div className={styles.heroActions}>
+      <Link className={styles.primaryCta} to="/docs/lto/what-is-lto/">
+        Start lesson 1
+        <span aria-hidden="true">→</span>
+      </Link>
+      <Link className={styles.secondaryCta} to="/docs/lto/">
+        Open LTO hub
+      </Link>
+    </div>
+  </header>
+
+  <section className={styles.infoRow}>
+    <article className={styles.infoCard}>
+      <h2>Who this is for</h2>
+      <ul>
+        <li>Engineers who know <code>-O2</code> but not what <code>-flto</code> changes</li>
+        <li>Build/CI owners fighting link time and RAM under LTO</li>
+        <li>Readers who want verified asm labs, not flag folklore</li>
+      </ul>
+    </article>
+    <article className={styles.infoCard}>
+      <h2>What you will understand</h2>
+      <ul>
+        <li>Why separate TUs block cross-module opts</li>
+        <li>Full LTO vs ThinLTO tradeoffs</li>
+        <li>What bitcode objects and linkers must do</li>
+        <li>Where link cost comes from and how to debug it</li>
+      </ul>
+    </article>
+  </section>
+
+  <section className={styles.section}>
+    <div className={styles.sectionHead}>
+      <span className={styles.sectionStep}>Path</span>
+      <h2 className={styles.sectionTitle}>Follow this order</h2>
+      <p className={styles.sectionDesc}>
+        Hub first if you want the map; otherwise start at lesson 01.
+      </p>
+    </div>
+
+    <div className={styles.phase}>
+      <h3 className={styles.phaseTitle}>1 · Core path</h3>
+      <div className={styles.stepList}>
+        <Link className={styles.stepRow} to="/docs/lto/">
+          <span className={styles.stepNum}>00</span>
+          <span className={styles.stepCopy}>
+            <strong>LTO Hub</strong>
+            <em>Track map and Clang Flags Explorer links</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/what-is-lto/">
+          <span className={styles.stepNum}>01</span>
+          <span className={styles.stepCopy}>
+            <strong>What Is LTO?</strong>
+            <em>Mental model + verified cross-TU constant-fold lab</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/full-lto-vs-thinlto/">
+          <span className={styles.stepNum}>02</span>
+          <span className={styles.stepCopy}>
+            <strong>Full LTO vs ThinLTO</strong>
+            <em>When to pick monolithic vs summary-parallel</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/bitcode-objects-and-linkers/">
+          <span className={styles.stepNum}>03</span>
+          <span className={styles.stepCopy}>
+            <strong>Bitcode Objects &amp; Linkers</strong>
+            <em>What <code>-flto -c</code> emits; lld / gold / bfd</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/lto-pipeline-inside-llvm/">
+          <span className={styles.stepNum}>04</span>
+          <span className={styles.stepCopy}>
+            <strong>LTO Pipeline Inside LLVM</strong>
+            <em>Stages, internalization, Thin backends</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/build-cost-and-debugging/">
+          <span className={styles.stepNum}>05</span>
+          <span className={styles.stepCopy}>
+            <strong>Build Cost &amp; Debugging</strong>
+            <em>Link time, memory, caches, CI patterns</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/roadmap/">
+          <span className={styles.stepNum}>06</span>
+          <span className={styles.stepCopy}>
+            <strong>LTO Roadmap</strong>
+            <em>Shipped path + less-explored Coming Soon topics</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </div>
+
+    <div className={styles.phase}>
+      <h3 className={styles.phaseTitle}>2 · Flag references</h3>
+      <div className={styles.stepList}>
+        <Link className={styles.stepRow} to="/tools/clang-flags/-flto/">
+          <span className={styles.stepNum}>F1</span>
+          <span className={styles.stepCopy}>
+            <strong>-flto</strong>
+            <em>Clang Flags Explorer deep page</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/tools/clang-flags/-flto%3D/">
+          <span className={styles.stepNum}>F2</span>
+          <span className={styles.stepCopy}>
+            <strong>-flto=</strong>
+            <em>full / thin mode selector family</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </div>
+  </section>
+
+  <section className={styles.section}>
+    <div className={styles.sectionHead}>
+      <span className={styles.sectionStep}>Next</span>
+      <h2 className={styles.sectionTitle}>Related tracks</h2>
+    </div>
+    <div className={styles.heroActions}>
+      <Link className={styles.primaryCta} to="/docs/tracks/llvm-and-ir/">
+        LLVM and IR Track
+      </Link>
+      <Link className={styles.secondaryCta} to="/docs/tracks/">
+        All tracks
+      </Link>
+      <Link className={styles.secondaryCta} to="/tools/clang-flags/">
+        Clang Flags Explorer
+      </Link>
+    </div>
+  </section>
+</div>

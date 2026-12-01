@@ -1,0 +1,127 @@
+---
+title: "Bitcode Objects & Linkers for LTO"
+description: "How Clang LTO objects store LLVM bitcode, what file/llvm-bcanalyzer show, and which linkers (lld, gold, ld) actually run LTO."
+slug: /lto/bitcode-objects-and-linkers/
+keywords:
+  - LLVM bitcode LTO
+  - clang LTO object file
+  - lld LTO
+  - gold plugin LTO
+  - llvm-bcanalyzer
+  - LTO linker
+displayed_sidebar: ltoSidebar
+sidebar_position: 3
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="How Clang LTO objects store LLVM bitcode, what file/llvm-bcanalyzer show, and which linkers (lld, gold, ld) actually run LTO." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# Bitcode Objects & Linkers for LTO
+
+:::tip In short
+With `-flto`, “`.o` files” are often **LLVM IR bitcode** (or bitcode in an object wrapper). The **linker** must understand that format — via **lld**, the **LLVMgold** plugin, or equivalent — or you get opaque failures at link.
+:::
+
+## Table of contents
+
+1. [What is inside an LTO object?](#1-what-is-inside-an-lto-object)
+2. [Inspecting objects](#2-inspecting-objects)
+3. [Linker matrix](#3-linker-matrix)
+4. [Common failure modes](#4-common-failure-modes)
+5. [Lab](#5-lab)
+6. [Next](#6-next)
+
+---
+
+## 1. What is inside an LTO object?
+
+Normal relocatable ELF objects hold machine code + relocations.  
+LTO compile outputs hold **bitcode** so the link-time optimizer can reconstitute LLVM modules.
+
+That is why `file` often prints:
+
+```text
+LLVM IR bitcode
+```
+
+instead of `ELF 64-bit LSB relocatable`.
+
+---
+
+## 2. Inspecting objects
+
+```bash
+clang++ -O2 -flto -c helper.cpp -o helper_lto.o
+file helper_lto.o
+xxd helper_lto.o | head -n 3
+# optional, if llvm-bcanalyzer is installed:
+llvm-bcanalyzer -dump helper_lto.o 2>/dev/null | head
+```
+
+Verified:
+
+```text
+helper_lto.o: LLVM IR bitcode
+```
+
+Bitcode files typically start with the `BC` magic (`0x42 0x43`).
+
+---
+
+## 3. Linker matrix
+
+| Linker | LTO support notes |
+| :--- | :--- |
+| **lld** (`-fuse-ld=lld`) | First-class Full + ThinLTO; preferred for Clang/LLVM projects |
+| **GNU gold** + LLVMgold plugin | Classic Full LTO path; plugin must match LLVM version |
+| **bfd ld** | Often needs plugin; ThinLTO experience weaker than lld |
+| **mold** | Check current docs for LTO maturity on your LLVM version |
+
+Driver tip:
+
+```bash
+clang++ -O2 -flto=thin -fuse-ld=lld a.o b.o -o prog
+```
+
+If `lld` is missing, install `lld` or use a toolchain that bundles it. Many CI images ship clang without lld — that is a frequent “LTO works on my laptop” surprise.
+
+---
+
+## 4. Common failure modes
+
+| Symptom | Likely cause |
+| :--- | :--- |
+| Unrecognized file format / invalid object | Non-LTO linker reading bitcode as ELF |
+| Plugin version mismatch | gold plugin from different LLVM than clang |
+| ThinLTO slower / broken | Using bfd instead of lld |
+| Mix of LTO and non-LTO objects | Partial `-flto` in the build graph |
+
+---
+
+## 5. Lab
+
+```bash
+# 1) Confirm bitcode object
+clang++ -O2 -flto -c helper.cpp -o helper_lto.o
+file helper_lto.o
+
+# 2) Link with driver (lets clang pick LTO machinery)
+clang++ -O2 -flto helper_lto.o main_lto.o -o with_lto
+
+# 3) Prefer lld when available
+clang++ -O2 -flto=thin -fuse-ld=lld helper.cpp main.cpp -o with_thin || \
+  echo "lld not installed — install lld or omit -fuse-ld=lld"
+```
+
+---
+
+## 6. Next
+
+1. [LTO Pipeline Inside LLVM](/docs/lto/lto-pipeline-inside-llvm/)
+2. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/)
+3. [`-flto`](/tools/clang-flags/-flto/)

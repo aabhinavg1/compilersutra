@@ -1,0 +1,8 @@
+{
+  "label": "Link-Time Optimization (LTO)",
+  "position": 7,
+  "link": {
+    "type": "doc",
+    "id": "lto/index"
+  }
+}

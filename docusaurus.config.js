@@ -240,6 +240,7 @@ const config = {
               { label: 'All Learning Tracks', to: '/docs/tracks/' },
               { label: 'Compiler Fundamentals', to: '/docs/tracks/compiler-fundamentals' },
               { label: 'LLVM and IR', to: '/docs/tracks/llvm-and-ir' },
+              { label: 'Link-Time Optimization (LTO)', to: '/docs/tracks/lto' },
               { label: 'GPU Compilers', to: '/docs/tracks/gpu-compilers' },
               { label: 'ML Compilers', to: '/docs/tracks/ml-compilers' },
               { label: 'C++', to: '/docs/c++' },
