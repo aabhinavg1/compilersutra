@@ -1,0 +1,122 @@
+---
+title: "LTO Build Cost & Debugging"
+description: "Why LTO increases link time and memory, how ThinLTO and caches help, CI patterns, and what usually breaks — without invented benchmark numbers."
+slug: /lto/build-cost-and-debugging/
+keywords:
+  - LTO build time
+  - ThinLTO CI
+  - LTO cache
+  - link time memory
+  - clang LTO ccache
+displayed_sidebar: ltoSidebar
+sidebar_position: 5
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="Why LTO increases link time and memory, how ThinLTO and caches help, CI patterns, and what usually breaks — without invented benchmark numbers." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# LTO Build Cost & Debugging
+
+:::tip In short
+LTO moves work to **link**. Expect higher link CPU/RAM; mitigate with **ThinLTO**, **lld**, parallel backends, and (when configured) an **LTO cache**. Measure on *your* codebase — do not copy demo sizes as SLAs.
+:::
+
+## Table of contents
+
+1. [Where the time goes](#1-where-the-time-goes)
+2. [Cost knobs](#2-cost-knobs)
+3. [Caching](#3-caching)
+4. [CI patterns](#4-ci-patterns)
+5. [Debugging checklist](#5-debugging-checklist)
+6. [What we measured locally](#6-what-we-measured-locally)
+7. [Next](#7-next)
+
+---
+
+## 1. Where the time goes
+
+| Phase | Without LTO | With LTO |
+| :--- | :--- | :--- |
+| Per-file compile | Frontend + optimize + codegen | Frontend + optimize IR (codegen deferred) |
+| Link | Relocate / resolve | + IPO + codegen for participating IR |
+
+So “compile looks fine, link explodes” is expected, especially Full LTO on large IR.
+
+---
+
+## 2. Cost knobs
+
+| Knob | Effect |
+| :--- | :--- |
+| `-flto=thin` vs `-flto` | Thin usually parallelizes better at link |
+| `-fuse-ld=lld` | Better ThinLTO story than many bfd setups |
+| Job count / linker threads | More cores help Thin backends |
+| How much of the tree is LTO | Partial LTO reduces scope (and gains) |
+| Debug info + LTO | Can amplify memory — watch CI OOM |
+
+---
+
+## 3. Caching
+
+Two different caches people confuse:
+
+1. **Compiler cache** (`ccache` / `sccache`) — still helps frontend work; LTO objects must be cached carefully (same flags, same compiler).
+2. **LTO cache** (linker/LTO API cache directory) — reuses expensive link-time optimization artifacts across builds when inputs match.
+
+Enable and size an LTO cache only after reading your LLVM/lld version’s docs for the exact flags (`--thinlto-cache-dir` style options vary). Wrong cache dirs or mixed toolchains silently defeat reuse.
+
+---
+
+## 4. CI patterns
+
+Practical approaches teams use:
+
+| Pattern | Idea |
+| :--- | :--- |
+| Dev: no LTO / Thin optional | Fast inner loop |
+| Release / nightly: ThinLTO + lld | Ship optimized binaries |
+| Full LTO: selected targets | Only where size/perf justifies cost |
+| Separate link agents | High-RAM runners for LTO jobs |
+
+Fail closed: if CI claims `-flto` but the image has no LTO-capable linker, the job should fail loudly — not silently degrade.
+
+---
+
+## 5. Debugging checklist
+
+| Check | Command / idea |
+| :--- | :--- |
+| Are objects bitcode? | `file foo.o` → expect LLVM IR bitcode for `-flto -c` |
+| Did the intended linker run? | `clang++ -flto -v ...` and look for `lld` / gold plugin |
+| Thin jobs | `-flto-jobs=N` (or ThinLTO threads via lld) when link undersaturates CPUs |
+| Mixed graph | Grep the build for TUs compiled without `-flto` |
+| OOM at link | Prefer ThinLTO, raise runner RAM, shrink LTO scope |
+
+More linker failure modes: [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/).
+
+---
+
+## 6. What we measured locally
+
+Tiny two-file demo (clang++ 18.1.3), illustrative only:
+
+| Artifact | Observation |
+| :--- | :--- |
+| `helper_lto.o` | Reported as LLVM IR bitcode |
+| Full LTO `main` | Folded to `xor %eax,%eax; ret` |
+| Binary sizes | Demo range roughly ~5.9K–16K depending on mode — **not** a production benchmark |
+
+Re-run on your tree with `/usr/bin/time -v` (or `hyperfine`) around the **link** step.
+
+---
+
+## 7. Next
+
+1. [LTO Roadmap](/docs/lto/roadmap/)
+2. [LTO Pipeline Inside LLVM](/docs/lto/lto-pipeline-inside-llvm/)
+3. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/)

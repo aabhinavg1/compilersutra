@@ -7,6 +7,7 @@ const site = require('./sidebars/site');
 const benchmarking = require('./sidebars/benchmarking');
 const dsa = require('./sidebars/dsa');
 const parallelComputing = require('./sidebars/parallel-computing');
+const lto = require('./sidebars/lto');
 
 module.exports = {
   ...tutorials,
@@ -17,4 +18,5 @@ module.exports = {
   ...benchmarking,
   ...dsa,
   ...parallelComputing,
+  ...lto,
 };

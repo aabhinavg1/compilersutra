@@ -9,6 +9,7 @@ const tutorials = {
         'tracks/index',
         'tracks/compiler-fundamentals',
         'tracks/llvm-and-ir',
+        'tracks/lto',
         'tracks/gpu-compilers',
         'tracks/ml-compilers',
       ],

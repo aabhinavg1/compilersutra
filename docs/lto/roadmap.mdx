@@ -1,0 +1,61 @@
+---
+title: "LTO Track Roadmap"
+description: "CompilerSutra LTO learning path: from what LTO is through Full vs Thin, bitcode/linkers, pipeline internals, and CI cost — plus planned deep dives."
+slug: /lto/roadmap/
+keywords:
+  - LTO roadmap
+  - learn Link-Time Optimization
+  - ThinLTO curriculum
+  - LLVM LTO track
+displayed_sidebar: ltoSidebar
+sidebar_position: 6
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="CompilerSutra LTO learning path: from what LTO is through Full vs Thin, bitcode/linkers, pipeline internals, and CI cost — plus planned deep dives." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# LTO Track Roadmap
+
+:::tip Path
+Read in order for a coherent story. Jump via the [LTO hub](/docs/lto/) when you already know the basics.
+:::
+
+## Core path (shipped)
+
+| # | Lesson | Focus |
+| ---: | :--- | :--- |
+| 0 | [LTO Hub](/docs/lto/) | Map + flag links |
+| 1 | [What Is LTO?](/docs/lto/what-is-lto/) | Concept + verified cross-TU lab |
+| 2 | [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/) | Mode choice |
+| 3 | [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/) | Objects + lld/gold |
+| 4 | [LTO Pipeline Inside LLVM](/docs/lto/lto-pipeline-inside-llvm/) | Stages & IPO |
+| 5 | [Build Cost & Debugging](/docs/lto/build-cost-and-debugging/) | Time, RAM, CI patterns |
+
+## Related Clang Flags Explorer pages
+
+- [`-flto`](/tools/clang-flags/-flto/)
+- [`-flto=`](/tools/clang-flags/-flto%3D/) (thin / full modes)
+- [`-flto-jobs=`](/tools/clang-flags/-flto-jobs%3D/)
+
+## Track landing
+
+[Tracks → Link-Time Optimization](/docs/tracks/lto/)
+
+## Planned / Coming Soon
+
+These stay **Coming Soon** until researched with real commands — no invented APIs or numbers:
+
+| Topic | Why it is thin online |
+| :--- | :--- |
+| LTO + debug info / split DWARF | Painful, under-documented interactions |
+| Fat LTO objects / hybrid objects | Toolchain-specific, easy to get wrong |
+| Cross-language LTO (C++ ↔ Rust) | Rare honest end-to-end labs |
+| Distributed ThinLTO | Large-org only; few public walkthroughs |
+| LTO vs PGO combined pipelines | Often blogged; rarely verified pipelines |
+
+Start here if you are new: [What Is LTO?](/docs/lto/what-is-lto/).

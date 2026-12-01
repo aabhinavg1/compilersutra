@@ -1,0 +1,60 @@
+---
+title: Link-Time Optimization (LTO)
+description: CompilerSutra LTO hub — what LTO is, Full LTO vs ThinLTO, bitcode objects, the LLVM LTO pipeline, build cost, and a deep-dive roadmap for a less-explored optimization area.
+slug: /lto/
+keywords:
+  - LTO
+  - Link-Time Optimization
+  - ThinLTO
+  - Full LTO
+  - -flto
+  - LLVM LTO
+  - clang LTO tutorial
+displayed_sidebar: ltoSidebar
+---
+
+import Link from '@docusaurus/Link';
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="CompilerSutra LTO hub — what LTO is, Full LTO vs ThinLTO, bitcode objects, the LLVM LTO pipeline, build cost, and a deep-dive roadmap." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# Link-Time Optimization (LTO)
+
+**LTO** is whole-program optimization that happens when the **linker** still has LLVM IR available — not only machine code per `.o` file.
+
+Most compiler tutorials stop at `-O2` inside one translation unit. LTO is the next layer: **cross-TU** inlining, internalization, dead global elimination, and (with the right flags) ThinLTO parallelism. It is widely used in production and still thinly explained as a dedicated learning track.
+
+:::tip Start here
+1. [What Is LTO?](/docs/lto/what-is-lto/) — mental model + verified lab  
+2. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/) — which mode to pick  
+3. [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/) — what `-flto -c` actually emits  
+:::
+
+## Track map
+
+| Lesson | Status | What you learn |
+| :--- | :--- | :--- |
+| [What Is LTO?](/docs/lto/what-is-lto/) | Published | Compile vs link, why TU boundaries kill opts, live asm proof |
+| [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/) | Published | Monolithic merge vs summary-driven parallel backends |
+| [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/) | Published | `file`, bitcode payloads, `lld` / gold / ld64 roles |
+| [LTO Pipeline Inside LLVM](/docs/lto/lto-pipeline-inside-llvm/) | Published | Driver → linker plugin → LTO CodeGen |
+| [Build Cost & Debugging](/docs/lto/build-cost-and-debugging/) | Published | Link time, memory, `-flto-jobs`, what breaks |
+| [LTO Roadmap](/docs/lto/roadmap/) | Published | Less-explored deep topics (PGO+LTO, CFI, distributed ThinLTO) |
+
+## Flag references (Clang Flags Explorer)
+
+- [`-flto`](/tools/clang-flags/-flto/)
+- [`-flto=`](/tools/clang-flags/-flto%3D/)
+- [`-flto=thin` family via `-flto=`](/tools/clang-flags/-flto%3D/)
+- [`-flto-jobs=`](/tools/clang-flags/-flto-jobs%3D/)
+- [`-flto-unit`](/tools/clang-flags/-flto-unit/)
+
+## Related tracks
+
+- [LLVM and IR Track](/docs/tracks/llvm-and-ir/)
+- [LTO Learning Track page](/docs/tracks/lto/)
+- [Clang Flags Explorer](/tools/clang-flags/)

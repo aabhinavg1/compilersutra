@@ -1,0 +1,207 @@
+---
+title: "What Is LTO? Link-Time Optimization Explained"
+description: "What Link-Time Optimization (LTO) is, why per-file compilation blocks cross-TU opts, and a verified Clang lab where -flto constant-folds a cross-file call into main."
+slug: /lto/what-is-lto/
+keywords:
+  - what is LTO
+  - Link-Time Optimization
+  - LTO explained
+  - clang -flto
+  - cross translation unit optimization
+  - LLVM LTO tutorial
+displayed_sidebar: ltoSidebar
+sidebar_position: 1
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="What Link-Time Optimization (LTO) is, why per-file compilation blocks cross-TU opts, and a verified Clang lab where -flto constant-folds a cross-file call into main." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# What Is LTO? Link-Time Optimization Explained
+
+:::tip In short
+**LTO** keeps LLVM IR available until link time so the optimizer can see **across `.cpp` / `.c` files**. Without LTO, each translation unit is optimized in isolation and the linker mostly stitches machine code.
+:::
+
+:::note Verified on this machine
+Labs below used **Ubuntu clang++ 18.1.3** on `x86_64-pc-linux-gnu`. Exact asm can change by version/triple — re-run locally.
+:::
+
+## Table of contents
+
+1. [Concept](#1-concept)
+2. [Mental model](#2-mental-model)
+3. [Where LTO sits in the pipeline](#3-where-lto-sits-in-the-pipeline)
+4. [Why normal -O2 is not enough](#4-why-normal--o2-is-not-enough)
+5. [Lab — cross-TU constant folding](#5-lab--cross-tu-constant-folding)
+6. [What LTO is not](#6-what-lto-is-not)
+7. [Next](#7-next)
+
+---
+
+## 1. Concept
+
+**Simple definition.**  
+Link-Time Optimization is optimization that runs when linking the whole program (or a large part of it), using IR from many translation units.
+
+**Precise definition.**  
+With Clang/LLVM, `-flto` changes compile so objects carry **bitcode** (IR), and changes link so an LTO-capable linker (or plugin) runs IPO over that IR before native codegen.
+
+**Problem it solves.**  
+Separate compilation hides function bodies across TUs. A caller in `main.cpp` cannot inline a callee defined only in `helper.cpp` during normal `-O2 -c` compilation.
+
+---
+
+## 2. Mental model
+
+```text
+WITHOUT LTO
+  helper.cpp -O2 -c -> helper.o (machine code)
+  main.cpp   -O2 -c -> main.o   (machine code, call to helper)
+  link              -> binary   (linker relocates calls)
+
+WITH LTO
+  helper.cpp -O2 -flto -c -> helper.o (IR / bitcode payload)
+  main.cpp   -O2 -flto -c -> main.o   (IR / bitcode payload)
+  link -flto              -> merge/summary + IPO + codegen -> binary
+```
+
+| Mode | Compile output | Link-time optimizer sees |
+| :--- | :--- | :--- |
+| Normal | Native relocatable objects | Symbols + machine code |
+| LTO | Bitcode (often wrapped) | LLVM IR across TUs |
+
+---
+
+## 3. Where LTO sits in the pipeline
+
+```text
+  Frontend (Clang) -> LLVM IR
+        |
+        |  (-c -flto) keep IR in objects
+        v
+  Linker + LTO backend -> IPO across modules
+        |
+        v
+  Codegen -> native binary
+```
+
+Related flag deep dive: [`-flto`](/tools/clang-flags/-flto/).
+
+---
+
+## 4. Why normal `-O2` is not enough
+
+`-O2` inside one TU can inline, eliminate dead code, and vectorize **within that file**.  
+It cannot see a function body that lives only in another object file unless:
+
+- you put everything in headers (or modules) so the body is visible at compile time, or
+- you enable **LTO** so IR survives until link.
+
+---
+
+## 5. Lab — cross-TU constant folding
+
+**Goal.** Show that without LTO, `main` still calls across files; with Full LTO, Clang/LLVM can fold the whole program to `return 0`.
+
+### Sources
+
+```cpp
+// helper.cpp
+int get_multiplier() { return 42; }
+```
+
+```cpp
+// main.cpp
+int get_multiplier();
+int calculate(int value) { return value * get_multiplier(); }
+int main() { return calculate(2) == 84 ? 0 : 1; }
+```
+
+### Build without LTO
+
+```bash
+clang++ -O2 -c helper.cpp -o helper.o
+clang++ -O2 -c main.cpp -o main.o
+clang++ -O2 helper.o main.o -o no_lto
+objdump -d no_lto | sed -n '/<main>:/,/^$/p'
+```
+
+Verified excerpt (clang++ 18.1.3):
+
+```text
+0000000000001150 <main>:
+    1150:	50                   	push   %rax
+    1151:	e8 da ff ff ff       	call   1130 <_Z14get_multiplierv>
+    1156:	31 c9                	xor    %ecx,%ecx
+    1158:	83 f8 2a             	cmp    $0x2a,%eax
+    115b:	0f 95 c1             	setne  %cl
+    ...
+```
+
+**Reading the asm.** `main` still **calls** `get_multiplier`, then compares against `0x2a` (42). Cross-TU visibility was missing at compile time.
+
+### Build with Full LTO
+
+```bash
+clang++ -O2 -flto -c helper.cpp -o helper_lto.o
+clang++ -O2 -flto -c main.cpp -o main_lto.o
+file helper_lto.o
+clang++ -O2 -flto helper_lto.o main_lto.o -o with_lto
+objdump -d with_lto | sed -n '/<main>:/,/^$/p'
+nm with_lto | grep -E 'main|calculate|get_multiplier'
+```
+
+Verified excerpts:
+
+```text
+helper_lto.o: LLVM IR bitcode
+```
+
+```text
+0000000000001130 <main>:
+    1130:	31 c0                	xor    %eax,%eax
+    1132:	c3                   	ret
+```
+
+```text
+0000000000001130 T main
+```
+
+**Reading the result.**
+
+- `file` reports LTO objects as bitcode (IR survived).
+- `main` became `xor %eax,%eax; ret` — the program was proven to return 0.
+- `calculate` / `get_multiplier` no longer appear as live text symbols; they were internalized / folded away.
+
+Run both binaries:
+
+```bash
+./no_lto; echo $?
+./with_lto; echo $?
+```
+
+Both should print `0`.
+
+---
+
+## 6. What LTO is not
+
+| Not this | Actually |
+| :--- | :--- |
+| A replacement for `-O2`/`-O3` | Pair LTO **with** an optimization level |
+| Free | Link time and peak memory often rise |
+| Identical to ThinLTO | ThinLTO is a different parallel design — next lesson |
+| Guaranteed speedup | Measure; some programs gain little |
+
+---
+
+## 7. Next
+
+1. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/)
+2. [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/)
+3. Flag page: [`-flto`](/tools/clang-flags/-flto/)

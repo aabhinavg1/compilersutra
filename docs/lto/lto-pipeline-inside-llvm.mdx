@@ -1,0 +1,137 @@
+---
+title: "LTO Pipeline Inside LLVM"
+description: "LLVM LTO pipeline stages: bitcode emission, module linking/summary, internalization, IPO, and parallel ThinLTO backends — a map for engineers reading -flto."
+slug: /lto/lto-pipeline-inside-llvm/
+keywords:
+  - LLVM LTO pipeline
+  - ThinLTO summary
+  - internalization LTO
+  - IPO link time
+  - LLVM LTO stages
+displayed_sidebar: ltoSidebar
+sidebar_position: 4
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="LLVM LTO pipeline inside Clang/LLVM: bitcode emission, module linking/summary, internalization, IPO, and parallel ThinLTO backends." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# LTO Pipeline Inside LLVM
+
+:::tip In short
+LTO is not one pass — it is a **pipeline**: emit IR → (Full merge **or** Thin summary+import) → IPO → codegen. Knowing the stages explains why links get heavy and why ThinLTO parallelizes.
+:::
+
+## Table of contents
+
+1. [Stage map](#1-stage-map)
+2. [Compile: keep IR](#2-compile-keep-ir)
+3. [Full LTO path](#3-full-lto-path)
+4. [ThinLTO path](#4-thinlto-path)
+5. [What IPO typically does](#5-what-ipo-typically-does)
+6. [Observability](#6-observability)
+7. [Next](#7-next)
+
+---
+
+## 1. Stage map
+
+```text
+  COMPILE (per TU)
+    Clang frontend → LLVM IR
+    -flto       → write bitcode object
+    -flto=thin  → bitcode + module summary
+
+  LINK
+    Resolve symbols / decide live modules
+         |
+         +-- Full: combined IR / joint optimization
+         |
+         +-- Thin: global summary analysis → import lists
+                   → N parallel backends (optimize + codegen)
+         |
+         v
+    Native objects / final image
+```
+
+---
+
+## 2. Compile: keep IR
+
+Without LTO, `-c -O2` runs middle-end + codegen and emits machine code.  
+With LTO, codegen is deferred: the “object” is IR so later stages still see function bodies.
+
+Evidence from the [What Is LTO?](/docs/lto/what-is-lto/) lab: `file helper_lto.o` → `LLVM IR bitcode`.
+
+---
+
+## 3. Full LTO path
+
+Approximate flow:
+
+1. Collect bitcode modules participating in the link.
+2. Link/merge into a form the LTO API can optimize as a unit.
+3. Run IPO (inlining across former TU borders, internalization, DCE, …).
+4. Codegen the result into native code the linker finishes.
+
+This is why Full LTO peak RSS can track **total IR size**.
+
+---
+
+## 4. ThinLTO path
+
+Approximate flow:
+
+1. Each TU already carried a **summary** (calls, refs, linkage).
+2. Link-time **thin link** builds a combined summary index.
+3. Analysis decides which functions to **import** into which modules, and what can be internalized.
+4. **Backends** optimize modules in parallel (with imports), then codegen.
+5. Native objects are linked like a conventional final link.
+
+Scaling comes from step 4 — many cores, bounded per-module working sets.
+
+---
+
+## 5. What IPO typically does
+
+Cross-module opportunities unlocked by LTO IR:
+
+| Optimization | Effect |
+| :--- | :--- |
+| Cross-module inlining | Callee body visible across former `.o` borders |
+| Internalization | Non-exported symbols become `internal` → more DCE |
+| Constant propagation / folding | Whole-program constants fold (see lab `main` → `xor; ret`) |
+| Dead global elimination | Unused functions vanish from the final image |
+
+Exact pass pipeline depends on LLVM version and LTO mode — treat this as a map, not a frozen pass list.
+
+---
+
+## 6. Observability
+
+Useful when debugging “why didn’t LTO fire?”:
+
+```bash
+# Confirm objects are bitcode
+file *.o
+
+# Verbose driver / linker (flags vary by version)
+clang++ -O2 -flto -v helper.cpp main.cpp -o prog
+
+# Symbol story after link
+nm prog | c++filt | head
+```
+
+For ThinLTO, ensure the linker you think you use is the one that ran (`-fuse-ld=lld -v`).
+
+---
+
+## 7. Next
+
+1. [Build Cost & Debugging](/docs/lto/build-cost-and-debugging/)
+2. [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/)
+3. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/)

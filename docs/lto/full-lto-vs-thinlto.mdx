@@ -1,0 +1,149 @@
+---
+title: "Full LTO vs ThinLTO"
+description: "Compare Full LTO and ThinLTO: whole-program IR merge vs summary-guided parallel ThinLTO, when to pick each, and verified Clang -flto / -flto=thin object shapes."
+slug: /lto/full-lto-vs-thinlto/
+keywords:
+  - Full LTO vs ThinLTO
+  - ThinLTO
+  - -flto=thin
+  - -flto=full
+  - LLVM ThinLTO
+  - link time optimization comparison
+displayed_sidebar: ltoSidebar
+sidebar_position: 2
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="Compare Full LTO and ThinLTO: whole-program IR merge vs summary-guided parallel ThinLTO, when to pick each, and verified Clang -flto / -flto=thin object shapes." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# Full LTO vs ThinLTO
+
+:::tip In short
+**Full LTO** merges (or jointly optimizes) IR as one big program — strongest cross-module view, often slower links. **ThinLTO** uses module summaries + parallel backends — scales to large codebases with most of the wins.
+:::
+
+:::note Verified on this machine
+Object/`file` checks used **clang++ 18.1.3**. Prefer **lld** for ThinLTO in production builds when available.
+:::
+
+## Table of contents
+
+1. [Two designs, one flag family](#1-two-designs-one-flag-family)
+2. [Full LTO](#2-full-lto)
+3. [ThinLTO](#3-thinlto)
+4. [Side-by-side](#4-side-by-side)
+5. [Lab — object shape](#5-lab--object-shape)
+6. [When to choose which](#6-when-to-choose-which)
+7. [Next](#7-next)
+
+---
+
+## 1. Two designs, one flag family
+
+| Flag | Mode |
+| :--- | :--- |
+| `-flto` / `-flto=full` | Full LTO |
+| `-flto=thin` | ThinLTO |
+
+Compile **and** link with the same LTO mode. Mixing thin objects into a full-only link (or the reverse) is a common footgun.
+
+---
+
+## 2. Full LTO
+
+**Idea.** Link-time optimizer works with a combined IR view of participating modules.
+
+**Strengths.**
+
+- Maximum cross-module visibility for inlining, internalization, constant propagation.
+- Excellent for small/medium binaries and “make it as optimized as possible” experiments.
+
+**Costs.**
+
+- Link peak memory and wall time grow roughly with combined IR size.
+- Parallelism at link is limited compared with ThinLTO’s backend fan-out.
+
+---
+
+## 3. ThinLTO
+
+**Idea.** Emit **thin** bitcode + a **module summary**. At link:
+
+1. Global summary analysis decides import/export / internalization.
+2. Per-module backends run **in parallel**, importing only what they need.
+
+**Strengths.**
+
+- Scales to large C++ / Rust / mixed codebases.
+- Better link-time CPU utilization on many cores.
+
+**Tradeoff.**
+
+- Not always identical to Full LTO codegen; measure when you care about every percent.
+
+---
+
+## 4. Side-by-side
+
+| | Full LTO | ThinLTO |
+| :--- | :--- | :--- |
+| Flag | `-flto` / `-flto=full` | `-flto=thin` |
+| Link model | Combined / monolithic IR view | Summary + parallel backends |
+| Best fit | Smaller programs, max IPO | Large projects, CI link budgets |
+| Memory at link | Often higher | Usually better controlled |
+| Typical linker | gold/bfd plugin or lld | **lld** strongly preferred |
+
+---
+
+## 5. Lab — object shape
+
+```bash
+clang++ -O2 -flto -c helper.cpp -o full.o
+clang++ -O2 -flto=thin -c helper.cpp -o thin.o
+file full.o thin.o
+llvm-bcanalyzer -dump full.o 2>/dev/null | head -n 5 || true
+```
+
+Verified `file` line (Full LTO object from earlier lab):
+
+```text
+helper_lto.o: LLVM IR bitcode
+```
+
+Thin objects are also bitcode-oriented; the important difference is **summary metadata** and the **link pipeline**, not “looks like a `.o` on disk.”
+
+Optional size check after linking (numbers are machine-specific — always re-measure):
+
+```bash
+clang++ -O2 -flto      helper.cpp main.cpp -o bin_full
+clang++ -O2 -flto=thin helper.cpp main.cpp -o bin_thin
+ls -l bin_full bin_thin
+```
+
+On the lab machine, Full LTO of the tiny demo folded hard (~5.9K stripped text-ish binary vs larger Thin/no-LTO in some configs). **Do not treat demo sizes as production promises.**
+
+---
+
+## 6. When to choose which
+
+| Situation | Prefer |
+| :--- | :--- |
+| Learning / blog labs / small tools | Full LTO |
+| Multi-million-LOC product, CI link SLA | ThinLTO + lld |
+| Max cross-module aggressiveness on a small binary | Full LTO |
+| Need reproducible scalable builds | ThinLTO |
+
+Also see [Build Cost & Debugging](/docs/lto/build-cost-and-debugging/) and [`-flto=`](/tools/clang-flags/-flto%3D/) (thin/full modes).
+
+---
+
+## 7. Next
+
+1. [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/)
+2. [LTO Pipeline Internals](/docs/lto/lto-pipeline-internals/)
+3. [What Is LTO?](/docs/lto/what-is-lto/)
