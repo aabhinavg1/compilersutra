@@ -1,0 +1,20 @@
+---
+title: "A profile, not a guess quiz"
+description: "Five questions for A profile, not a guess. Each stem is new."
+---
+
+import { Question } from '../../../../Question';
+
+# A profile, not a guess quiz
+
+Lesson: [A profile, not a guess](/docs/parallel-computing/reading-a-parallel-profile/)
+
+<Question question="1. What does the Roofline model plot achievable performance against?" options={["Arithmetic Intensity", "Global DRAM Capacity", "Host CPU Clock Speed", "PCIe Bus Latency"]} answer="Arithmetic Intensity" />
+
+<Question question="2. Which profiling tool mentioned in the article is used for AMD executables?" options={["nsys", "rocprof", "nvprof", "gprof"]} answer="rocprof" />
+
+<Question question="3. What annotation API header is used in the worked C++ example for AMD platforms?" options={["<roctx.h>", "<nvtx3/nvToolsExt.h>", "<cuda_runtime.h>", "<hip/hip_runtime.h>"]} answer="<roctx.h>" />
+
+<Question question="4. According to the article, what does measuring kernel execution time using CPU timestamps without synchronization actually measure?" options={["Queue dispatch latency", "Peak arithmetic throughput", "Global memory bandwidth", "Actual GPU kernel execution duration"]} answer="Queue dispatch latency" />
+
+<Question question="5. In the Roofline model formula provided in the article, how is Arithmetic Intensity defined?" options={["FLOPs per byte transferred to/from main device memory", "Bytes transferred per clock cycle", "Kernel duration divided by thread count", "Total instructions divided by register count"]} answer="FLOPs per byte transferred to/from main device memory" />

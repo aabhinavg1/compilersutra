@@ -60,6 +60,7 @@ const parallel = {
             'parallel-computing/vulkan-compute',
             'parallel-computing/sycl-for-accelerators',
             'parallel-computing/openmp-target-offload',
+            'parallel-computing/reading-a-parallel-profile',
           ],
         },
         {
