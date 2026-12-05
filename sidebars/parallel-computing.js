@@ -61,6 +61,7 @@ const parallel = {
             'parallel-computing/sycl-for-accelerators',
             'parallel-computing/openmp-target-offload',
             'parallel-computing/reading-a-parallel-profile',
+            'parallel-computing/matrix-vector-rows-and-columns',
           ],
         },
         {
