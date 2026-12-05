@@ -1,0 +1,20 @@
+---
+title: "Matrix-vector, by rows and by columns quiz"
+description: "Five questions for Matrix-vector, by rows and by columns. Each stem is new."
+---
+
+import { Question } from '../../../../Question';
+
+# Matrix-vector, by rows and by columns quiz
+
+Lesson: [Matrix-vector, by rows and by columns](/docs/parallel-computing/matrix-vector-rows-and-columns/)
+
+<Question question="1. In the row-wise decomposition of matrix-vector multiplication y = Ax, what access to input vector x does each worker require?" options={["Access to only its assigned slice of vector x", "Access to the entire input vector x", "No access to vector x", "Access to a single element of vector x"]} answer="Access to the entire input vector x" />
+
+<Question question="2. Which decomposition method eliminates write collisions by granting each worker disjoint output write targets?" options={["Column-wise decomposition", "Diagonal decomposition", "Row-wise decomposition", "Block-wise column decomposition"]} answer="Row-wise decomposition" />
+
+<Question question="3. In a row-major matrix layout, how does column-wise decomposition affect memory reads per worker?" options={["They are contiguous", "They result in non-contiguous, strided reads", "They bypass cache lines entirely", "They read strictly from shared memory"]} answer="They result in non-contiguous, strided reads" />
+
+<Question question="4. What is required in column-wise decomposition to combine partial sum vectors into the final output vector y?" options={["A broadcast operation", "An addition reduction or atomics", "A transpose operation", "No synchronization"]} answer="An addition reduction or atomics" />
+
+<Question question="5. Why can compilers easily auto-vectorize the inner loop of the row-wise implementation (matvec_rows)?" options={["Because memory reads across j are contiguous", "Because output writes use atomic operations", "Because loop iterations are executed sequentially", "Because vector x is stored in shared memory"]} answer="Because memory reads across j are contiguous" />
