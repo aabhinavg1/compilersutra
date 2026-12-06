@@ -1,0 +1,20 @@
+---
+title: "Odd-even transposition sort quiz"
+description: "Five questions for Odd-even transposition sort. Each stem is new."
+---
+
+import { Question } from '../../../../Question';
+
+# Odd-even transposition sort quiz
+
+Lesson: [Odd-even transposition sort](/docs/parallel-computing/odd-even-transposition-sort/)
+
+<Question question="1. What total aggregate work complexity does parallel odd-even transposition sort retain?" options={["O(N)", "O(N log N)", "O(N^2)", "O(N^3)"]} answer="O(N^2)" />
+
+<Question question="2. In the C code example, how many times does the outer phase loop execute for an array of size n?" options={["n / 2 times", "n - 1 times", "n times", "log2(n) times"]} answer="n times" />
+
+<Question question="3. Which elements are compared by Thread k during the Odd Phase (0-indexed starting at 0)?" options={["(k, k+1)", "(2k, 2k+1)", "(2k+1, 2k+2)", "(k, 2k)"]} answer="(2k, 2k+1)" />
+
+<Question question="4. What mechanism must separate the odd phase from the even phase to prevent data races?" options={["A global barrier", "A fine-grained mutex", "A dynamic lock", "A atomic operation"]} answer="A global barrier" />
+
+<Question question="5. What issue occurs when two threads write to adjacent array indices that share a 64-byte cache line?" options={["Deadlock", "False sharing", "Memory leak", "Register spilling"]} answer="False sharing" />

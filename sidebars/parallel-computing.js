@@ -62,6 +62,7 @@ const parallel = {
             'parallel-computing/openmp-target-offload',
             'parallel-computing/reading-a-parallel-profile',
             'parallel-computing/matrix-vector-rows-and-columns',
+            'parallel-computing/odd-even-transposition-sort',
           ],
         },
         {
