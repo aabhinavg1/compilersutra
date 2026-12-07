@@ -1,0 +1,20 @@
+---
+title: "Parallel search, and speedup that lies quiz"
+description: "Five questions for Parallel search, and speedup that lies. Each stem is new."
+---
+
+import { Question } from '../../../../Question';
+
+# Parallel search, and speedup that lies quiz
+
+Lesson: [Parallel search, and speedup that lies](/docs/parallel-computing/parallel-search-and-anomalies/)
+
+<Question question="1. In the runnable C++ code example, what memory ordering is used when loading the global atomic flag 'global_found'?" options={["std::memory_order_seq_cst", "std::memory_order_acquire", "std::memory_order_relaxed", "std::memory_order_release"]} answer="std::memory_order_relaxed" />
+
+<Question question="2. According to the search behavior comparison table in the article, what is the primary cause of a Superlinear Anomaly?" options={["Standard hardware scaling (Amdahl's Law)", "Lucky branch assignment finds target early", "Workers traverse unpruned invalid subtrees", "Target was early in serial path, delayed in parallel"]} answer="Lucky branch assignment finds target early" />
+
+<Question question="3. Which search anomaly category occurs when parallel execution results in a speedup value of S < 1?" options={["Superlinear Speedup", "Sublinear Speedup", "Search Slowdown", "Deterministic Scaling"]} answer="Search Slowdown" />
+
+<Question question="4. What framework or pragma directive is used in the worked C++ example to implement dynamic task execution over tree nodes?" options={["OpenMP", "OpenCL", "CUDA", "SYCL"]} answer="OpenMP" />
+
+<Question question="5. What does the article recommend recording alongside wall-clock execution time to separate hardware speedup from work variation?" options={["Total operations or nodes evaluated", "CPU clock frequency", "Cache miss ratios", "Bus lock occurrences"]} answer="Total operations or nodes evaluated" />
