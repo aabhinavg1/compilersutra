@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="100%" height="100%">
+  <rect width="680" height="260" fill="#1e1e1e" rx="8"/>
+  
+  <!-- Basic Solver Panel -->
+  <g transform="translate(20, 20)">
+    <rect width="310" height="220" fill="#252526" stroke="#3c3c3c" rx="6"/>
+    <text x="155" y="25" fill="#cccccc" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">Basic Solver (N² Reads, Independent Writes)</text>
+    
+    <!-- Iteration i=0 -->
+    <rect x="20" y="45" width="120" height="30" fill="#0e639c" rx="4"/>
+    <text x="80" y="65" fill="#ffffff" font-family="monospace" font-size="11" text-anchor="middle">Thread 0 (i = 0)</text>
+    
+    <!-- Iteration i=1 -->
+    <rect x="20" y="90" width="120" height="30" fill="#0e639c" rx="4"/>
+    <text x="80" y="110" fill="#ffffff" font-family="monospace" font-size="11" text-anchor="middle">Thread 1 (i = 1)</text>
+
+    <!-- Force array -->
+    <rect x="200" y="45" width="90" height="30" fill="#37373d" stroke="#555555" rx="4"/>
+    <text x="245" y="65" fill="#cccccc" font-family="monospace" font-size="11" text-anchor="middle">Forces[0]</text>
+    
+    <rect x="200" y="90" width="90" height="30" fill="#37373d" stroke="#555555" rx="4"/>
+    <text x="245" y="110" fill="#cccccc" font-family="monospace" font-size="11" text-anchor="middle">Forces[1]</text>
+    
+    <!-- Arrows -->
+    <path d="M 140 60 L 200 60" stroke="#4ec9b0" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M 140 105 L 200 105" stroke="#4ec9b0" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="155" y="165" fill="#888888" font-family="monospace" font-size="10" text-anchor="middle">No locks or atomics needed</text>
+    <text x="155" y="185" fill="#888888" font-family="monospace" font-size="10" text-anchor="middle">Scales linearly across cores</text>
+  </g>
+
+  <!-- Reduced Force Panel -->
+  <g transform="translate(350, 20)">
+    <rect width="310" height="220" fill="#252526" stroke="#3c3c3c" rx="6"/>
+    <text x="155" y="25" fill="#cccccc" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">Reduced Force (N²/2 Math, Shared Writes)</text>
+    
+    <!-- Pair 0,2 -->
+    <rect x="20" y="45" width="120" height="30" fill="#ce9178" rx="4"/>
+    <text x="80" y="65" fill="#ffffff" font-family="monospace" font-size="11" text-anchor="middle">Thread 0 (i=0, j=2)</text>
+    
+    <!-- Pair 1,2 -->
+    <rect x="20" y="105" width="120" height="30" fill="#ce9178" rx="4"/>
+    <text x="80" y="125" fill="#ffffff" font-family="monospace" font-size="11" text-anchor="middle">Thread 1 (i=1, j=2)</text>
+
+    <!-- Force array element 2 -->
+    <rect x="200" y="75" width="90" height="35" fill="#f14c4c" stroke="#ff6b6b" rx="4"/>
+    <text x="245" y="97" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">Forces[2]</text>
+    
+    <!-- Race arrows -->
+    <path d="M 140 60 L 200 85" stroke="#f14c4c" stroke-width="2"/>
+    <path d="M 140 120 L 200 100" stroke="#f14c4c" stroke-width="2"/>
+
+    <text x="155" y="165" fill="#f14c4c" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">Data Race / Write Conflict</text>
+    <text x="155" y="185" fill="#888888" font-family="monospace" font-size="10" text-anchor="middle">Requires atomics or privatization</text>
+  </g>
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ec9b0"/>
+    </marker>
+  </defs>
+</svg>
