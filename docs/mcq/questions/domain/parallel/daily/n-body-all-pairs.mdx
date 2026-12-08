@@ -1,0 +1,20 @@
+---
+title: "n-body: all pairs and the reduced force quiz"
+description: "Five questions for n-body: all pairs and the reduced force. Each stem is new."
+---
+
+import { Question } from '../../../../Question';
+
+# n-body: all pairs and the reduced force quiz
+
+Lesson: [n-body: all pairs and the reduced force](/docs/parallel-computing/n-body-all-pairs/)
+
+<Question question="1. In the basic n-body solver, how many interaction evaluations are performed for N particles?" options={["N(N-1)", "N(N-1)/2", "N^3", "N log N"]} answer="N(N-1)" />
+
+<Question question="2. According to Newton's third law applied in the article, what is the relation between forces f_ij and f_ji?" options={["f_ij = -f_ji", "f_ij = f_ji", "f_ij = 2 * f_ji", "f_ij = 0"]} answer="f_ij = -f_ji" />
+
+<Question question="3. What extra memory space complexity is required for privatization (thread-local storage) in the reduced force solver with P threads?" options={["O(P x N)", "O(1)", "O(N^2)", "O(P^2)"]} answer="O(P x N)" />
+
+<Question question="4. Why does static loop scheduling cause load imbalance in the reduced force solver?" options={["The outer loop has a triangular structure", "Threads perform different floating-point algorithms", "The memory is completely unmapped", "Static scheduling forces atomic locks on read operations"]} answer="The outer loop has a triangular structure" />
+
+<Question question="5. Which OpenMP schedule clause is used in the worked code for the reduced atomic solver to improve load balancing?" options={["schedule(guided)", "schedule(static)", "schedule(auto)", "schedule(runtime)"]} answer="schedule(guided)" />
