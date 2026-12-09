@@ -1,0 +1,20 @@
+---
+title: "FFT communication: exchange versus transpose quiz"
+description: "Five questions for FFT communication: exchange versus transpose. Each stem is new."
+---
+
+import { Question } from '../../../../Question';
+
+# FFT communication: exchange versus transpose quiz
+
+Lesson: [FFT communication: exchange versus transpose](/docs/parallel-computing/fft-exchange-and-transpose/)
+
+<Question question="1. In a standard Cooley-Tukey radix-2 1D FFT over N complex numbers, how many total stages are performed?" options={["log2 N", "N", "N / 2", "N log2 N"]} answer="log2 N" />
+
+<Question question="2. What is the total latency cost scaling for the binary exchange approach across P processes?" options={["O(log2 P * alpha)", "O(1 * alpha)", "O(P^2 * alpha)", "O(P * alpha)"]} answer="O(log2 P * alpha)" />
+
+<Question question="3. Which MPI collective function is used in the transpose approach to perform the global matrix transpose?" options={["MPI_Alltoall", "MPI_Bcast", "MPI_Reduce", "MPI_Gather"]} answer="MPI_Alltoall" />
+
+<Question question="4. How many communication steps does the transpose algorithm require for a 1D FFT?" options={["1 step", "log2 P steps", "P steps", "N steps"]} answer="1 step" />
+
+<Question question="5. What total message traffic pattern does MPI_Alltoall incur across the network interconnect?" options={["O(P^2)", "O(log2 P)", "O(P)", "O(1)"]} answer="O(P^2)" />
