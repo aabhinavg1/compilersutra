@@ -65,6 +65,7 @@ const parallel = {
             'parallel-computing/odd-even-transposition-sort',
             'parallel-computing/parallel-search-and-anomalies',
             'parallel-computing/n-body-all-pairs',
+            'parallel-computing/fft-exchange-and-transpose',
           ],
         },
         {
